@@ -1,3 +1,3 @@
 # Conflict exercise
 
-Favourite language: (edit this line)
+Favourite language: Python
