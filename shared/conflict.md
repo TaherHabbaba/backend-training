@@ -1,3 +1,3 @@
 # Conflict exercise
 
-Favourite language: JavaScript
+Favourite language: Python with Django and JavaScript
