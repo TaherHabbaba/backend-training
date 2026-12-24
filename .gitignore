@@ -17,3 +17,6 @@ __pycache__/
 
 # To-do app data
 tasks.json
+
+.vscode/
+.idea/
