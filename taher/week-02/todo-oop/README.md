@@ -1,130 +1,117 @@
 # todo-oop
 
-A small command-line to-do manager written in plain Python. No external libraries.
-Tasks are saved in a `tasks.json` file next to `cli.py`.
+A small command-line to-do manager. It uses only the Python standard library.
 
-## Layout
+## Set up on a new machine
 
-| File | Job |
-|---|---|
-| `models.py` | `Task`, `Priority`, `Status` |
-| `repository.py` | `TaskRepository` (abstract) and `JsonTaskRepository` |
-| `service.py` | rules: input checks, filtering, sorting |
-| `cli.py` | command line input and output |
-| `errors.py` | the error classes |
-
-## Requirements
-
-- Python 3.8 or newer (developed on 3.12)
-
-## Run it
-
-From this folder:
+You need **Python 3.8 or newer**, **git** and an internet connection.
 
 ```bash
-python3 cli.py --help
-python3 cli.py add "Buy milk" --priority high --due 2027-01-05
-python3 cli.py list
+python3 --version
+git --version
+```
+
+On Ubuntu or Debian, also install the virtual environment module:
+
+```bash
+sudo apt install python3-venv
+```
+
+### 1. Get the code
+
+```bash
+git clone https://github.com/TaherHabbaba/backend-training.git
+cd backend-training/taher/week-02/todo-oop
+```
+
+### 2. Create and activate a virtual environment
+
+Linux and macOS:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Windows (PowerShell):
+
+```powershell
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+Your prompt now starts with `(.venv)`.
+
+### 3. Install
+
+```bash
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+pip install -e .
+```
+
+### 4. Check that it works
+
+```bash
+todo add "Buy milk" --priority high --due 2027-01-05
+todo list
+```
+
+The second command prints `#1 [ ] Buy milk (high, due 2027-01-05)`.
+
+`todo` works from any folder while the virtual environment is active.
+In a new terminal, activate it again first (step 2, second line).
+
+### Development tools (optional)
+
+```bash
+pip install -r requirements-dev.txt
 ```
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `add "title" [--priority low\|medium\|high] [--due YYYY-MM-DD]` | add a task (priority defaults to `medium`) |
-| `list [--status pending\|done] [--sort due\|priority]` | show tasks, optionally filtered and sorted |
-| `done <id>` | mark a task as done |
-| `delete <id>` | delete a task |
-| `edit <id> --title "new title"` | change a task's title |
+| `todo add "title" [--priority low\|medium\|high] [--due YYYY-MM-DD]` | add a task (priority defaults to `medium`) |
+| `todo list [--status pending\|done] [--sort due\|priority]` | show tasks, filtered and sorted |
+| `todo done <id>` | mark a task as done |
+| `todo delete <id>` | delete a task |
+| `todo edit <id> --title "new title"` | change a title |
 
-Sorting notes:
-- `--sort due`: earliest date first; tasks with no due date come last.
-- `--sort priority`: high, then medium, then low.
-- Without `--sort`, tasks are shown in id order. Ids are never reused.
+`python -m todo` does the same as `todo`.
 
-## Examples
+## Where tasks are saved
 
-```
-$ python3 cli.py add "Buy milk" --priority high --due 2027-01-05
-Added task #1: Buy milk
-$ python3 cli.py add "Write report" --priority low --due 2027-03-01
-Added task #2: Write report
-$ python3 cli.py add "Call mom"
-Added task #3: Call mom
-$ python3 cli.py done 1
-Marked task #1 as done: Buy milk
-$ python3 cli.py list
-#1 [x] Buy milk (high, due 2027-01-05)
-#2 [ ] Write report (low, due 2027-03-01)
-#3 [ ] Call mom (medium, no due date)
-$ python3 cli.py list --status pending --sort due
-#2 [ ] Write report (low, due 2027-03-01)
-#3 [ ] Call mom (medium, no due date)
-$ python3 cli.py list --sort priority
-#1 [x] Buy milk (high, due 2027-01-05)
-#3 [ ] Call mom (medium, no due date)
-#2 [ ] Write report (low, due 2027-03-01)
-$ python3 cli.py edit 3 --title "Call grandma"
-Task #3 renamed: 'Call mom' -> 'Call grandma'
-$ python3 cli.py delete 2
-Deleted task #2: Write report
+In `src/todo/tasks.json` (ignored by git). To use another file, set `TODO_FILE`:
+
+```bash
+TODO_FILE=/tmp/test-tasks.json todo add "Try it"
 ```
 
-## Error handling
+## Errors and exit codes
 
-The program never crashes on bad input. Every problem prints a clear message
-(`Error: ...`) on stderr and exits with a non-zero code.
-
-```
-$ python3 cli.py done 99
-Error: No task with id 99.
-$ python3 cli.py add "Oops" --due 2027-13-45
-Error: Invalid date '2027-13-45'. Use the format YYYY-MM-DD, for example 2027-01-05.
-```
-
-| Problem | Message (short) |
-|---|---|
-| `tasks.json` does not exist (`list`, `done`, `delete`, `edit`) | `No tasks file yet. Add a task first.` (`add` creates the file) |
-| `tasks.json` is not valid JSON, or not a list | `tasks.json is corrupted: ...` |
-| a task inside the file is broken (missing field, wrong type, bad priority or date, duplicate id) | `tasks.json is corrupted (entry N): ...` |
-| unknown id | `No task with id N.` |
-| date in the wrong format or not a real date | `Invalid date '...'. Use the format YYYY-MM-DD ...` |
-| empty title | `The title cannot be empty.` |
-| file cannot be read or written | `Cannot read/write tasks.json: Permission denied.` |
-
-A corrupted file is never overwritten: the command stops and leaves it as it is,
-so you can fix it by hand.
-
-### Exit codes
+Problems print `Error: ...` and never crash the program.
 
 | Code | Meaning |
 |---|---|
 | `0` | success |
-| `1` | an expected error (see the table above) |
-| `2` | wrong command-line usage (unknown option, missing argument, `done abc`, ...) |
+| `1` | expected error: missing or corrupted tasks file, unknown id, bad date, empty title |
+| `2` | wrong usage, for example `todo done abc` |
 | `130` | cancelled with Ctrl+C |
 
-## Data format
+## Layout
 
-`tasks.json` is a list of objects:
-
-```json
-[
-  {
-    "id": 1,
-    "title": "Buy milk",
-    "priority": "high",
-    "due": "2027-01-05",
-    "done": false
-  }
-]
+```
+pyproject.toml            package settings and the `todo` command
+requirements.txt          libraries needed to run (none)
+requirements-dev.txt      development tools, pinned
+src/todo/
+    __main__.py           python -m todo
+    cli.py                command line input and output
+    service.py            rules: checks, filtering, sorting
+    repository.py         TaskRepository and JsonTaskRepository
+    models.py             Task, Priority, Status
+    errors.py             error classes
 ```
 
-## Use a different data file
-
-Set the `TODO_FILE` environment variable to keep tasks somewhere else, for example
-when testing without touching your real tasks:
-
-```bash
-TODO_FILE=/tmp/test-tasks.json python3 cli.py add "Try it"
-```
+See `DESIGN.md` for why it is split this way.

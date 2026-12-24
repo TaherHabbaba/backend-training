@@ -5,9 +5,9 @@ It does not import json and never opens a file. It only talks to a TaskRepositor
 from dataclasses import replace
 from typing import List, Optional, Tuple
 
-from errors import InvalidInput
-from models import Priority, Status, Task, parse_date
-from repository import TaskRepository
+from .errors import InvalidInput
+from .models import Priority, Status, Task, parse_date
+from .repository import TaskRepository
 
 
 class TaskService:

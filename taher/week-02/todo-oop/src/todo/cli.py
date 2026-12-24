@@ -1,16 +1,16 @@
 """cli.py - input and output only: read the command, call the service, print.
 
-Run `python3 cli.py --help` for the list of commands.
+Run `python -m todo --help` for the list of commands.
 """
 import argparse
 import os
 import sys
 from pathlib import Path
 
-from errors import TodoError
-from models import Priority, Status
-from repository import JsonTaskRepository
-from service import TaskService
+from .errors import TodoError
+from .models import Priority, Status
+from .repository import JsonTaskRepository
+from .service import TaskService
 
 # tasks.json sits next to this file, unless the TODO_FILE variable says otherwise.
 TASKS_FILE = Path(os.environ.get("TODO_FILE", Path(__file__).parent / "tasks.json"))
