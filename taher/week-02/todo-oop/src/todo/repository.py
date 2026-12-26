@@ -5,8 +5,8 @@ from dataclasses import replace
 from pathlib import Path
 from typing import List
 
-from errors import TaskNotFound, TasksFileCorrupt, TasksFileMissing, TodoError
-from models import Task
+from .errors import TaskNotFound, TasksFileCorrupt, TasksFileMissing, TodoError
+from .models import Task
 
 
 class TaskRepository(ABC):
