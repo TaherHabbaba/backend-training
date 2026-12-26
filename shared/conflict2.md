@@ -1,3 +1,3 @@
 # Conflict exercise 2
 
-Favourite editor: VS Code
+Favourite editor: PyCharm
