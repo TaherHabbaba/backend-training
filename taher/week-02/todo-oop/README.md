@@ -64,9 +64,39 @@ In a new terminal, activate it again first (step 2, second line).
 
 ### Development tools (optional)
 
+These need Python 3.10 or newer.
+
 ```bash
 pip install -r requirements-dev.txt
+pre-commit install --allow-missing-config
 ```
+
+Run the checks by hand from this folder:
+
+```bash
+ruff check .
+black --check .
+mypy --strict src/
+```
+
+After `pre-commit install`, ruff, black and mypy run before every commit.
+The hooks are set in `.pre-commit-config.yaml` at the repository root.
+See `NOTES.md` for problems the tools found.
+
+## Tests
+
+With the development tools installed, run from this folder:
+
+```bash
+pytest --cov=todo --cov-report=term-missing
+```
+
+Last result: 25 tests passed. Coverage: `service.py` 100%, `repository.py` 90%,
+total 66%. `cli.py` and `__main__.py` have no tests yet, which lowers the total.
+
+The service tests use `InMemoryTaskRepository` (in `tests/conftest.py`), so they
+never touch a file. This works because the service only depends on
+`TaskRepository`.
 
 ## Commands
 

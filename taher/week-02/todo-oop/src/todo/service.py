@@ -2,12 +2,17 @@
 
 It does not import json and never opens a file. It only talks to a TaskRepository.
 """
+
+from __future__ import annotations
+
 from dataclasses import replace
-from typing import List, Optional, Tuple
+from typing import Literal, Optional
 
 from .errors import InvalidInput
-from .models import Priority, Status, Task, parse_date
+from .models import Priority, PriorityName, Status, StatusName, Task, parse_date
 from .repository import TaskRepository
+
+SortKey = Literal["due", "priority"]
 
 
 class TaskService:
@@ -15,13 +20,22 @@ class TaskService:
         # The repository is handed in from outside (Dependency Inversion).
         self.repository = repository
 
-    def add_task(self, title: str, priority: str = "medium", due: Optional[str] = None) -> Task:
+    def add_task(
+        self,
+        title: str,
+        priority: PriorityName = "medium",
+        due: Optional[str] = None,
+    ) -> Task:
         title = self._clean_title(title)
         due = self._check_date(due) if due else None
         task = Task(id=0, title=title, priority=Priority(priority), due=due)
-        return self.repository.add(task)        # the repository gives the real id
+        return self.repository.add(task)  # the repository gives the real id
 
-    def list_tasks(self, status: Optional[str] = None, sort: Optional[str] = None) -> List[Task]:
+    def list_tasks(
+        self,
+        status: Optional[StatusName] = None,
+        sort: Optional[SortKey] = None,
+    ) -> list[Task]:
         tasks = self.repository.list()
 
         if status:
@@ -34,7 +48,7 @@ class TaskService:
             tasks = sorted(tasks, key=lambda t: t.priority.rank, reverse=True)
         return tasks
 
-    def complete_task(self, task_id: int) -> Tuple[Task, bool]:
+    def complete_task(self, task_id: int) -> tuple[Task, bool]:
         """Mark as done. Returns (task, True if it changed, False if already done)."""
         task = self.repository.get(task_id)
         if task.status is Status.DONE:
@@ -46,7 +60,7 @@ class TaskService:
     def delete_task(self, task_id: int) -> Task:
         return self.repository.delete(task_id)
 
-    def rename_task(self, task_id: int, title: str) -> Tuple[str, Task]:
+    def rename_task(self, task_id: int, title: str) -> tuple[str, Task]:
         """Change the title. Returns (old title, updated task)."""
         title = self._clean_title(title)
         task = self.repository.get(task_id)
@@ -67,8 +81,9 @@ class TaskService:
     def _check_date(text: str) -> str:
         try:
             parse_date(text)
-        except ValueError:
+        except ValueError as e:
             raise InvalidInput(
-                f"Invalid date '{text}'. Use the format YYYY-MM-DD, for example 2027-01-05."
-            )
+                f"Invalid date '{text}'. "
+                "Use the format YYYY-MM-DD, for example 2027-01-05."
+            ) from e
         return text
