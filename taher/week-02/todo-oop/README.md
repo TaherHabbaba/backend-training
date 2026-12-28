@@ -64,9 +64,24 @@ In a new terminal, activate it again first (step 2, second line).
 
 ### Development tools (optional)
 
+These need Python 3.10 or newer.
+
 ```bash
 pip install -r requirements-dev.txt
+pre-commit install --allow-missing-config
 ```
+
+Run the checks by hand from this folder:
+
+```bash
+ruff check .
+black --check .
+mypy --strict src/
+```
+
+After `pre-commit install`, ruff, black and mypy run before every commit.
+The hooks are set in `.pre-commit-config.yaml` at the repository root.
+See `NOTES.md` for problems the tools found.
 
 ## Commands
 

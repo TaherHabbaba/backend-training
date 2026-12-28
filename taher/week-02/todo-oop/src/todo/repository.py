@@ -1,9 +1,12 @@
-"""repository.py - WHERE tasks are stored. This is the only file that knows about JSON."""
+"""repository.py - WHERE tasks are stored. Only this file knows about JSON."""
+
+from __future__ import annotations
+
+import builtins
 import json
 from abc import ABC, abstractmethod
 from dataclasses import replace
 from pathlib import Path
-from typing import List
 
 from .errors import TaskNotFound, TasksFileCorrupt, TasksFileMissing, TodoError
 from .models import Task
@@ -24,7 +27,7 @@ class TaskRepository(ABC):
         """Return one task, or raise TaskNotFound."""
 
     @abstractmethod
-    def list(self) -> List[Task]:
+    def list(self) -> builtins.list[Task]:
         """Return all tasks in id order of creation."""
 
     @abstractmethod
@@ -51,9 +54,9 @@ class JsonTaskRepository(TaskRepository):
         try:
             tasks = self._load()
         except TasksFileMissing:
-            tasks = []                  # first task ever
+            tasks = []  # first task ever
         new_id = max((t.id for t in tasks), default=0) + 1
-        stored = replace(task, id=new_id)   # a copy with the real id
+        stored = replace(task, id=new_id)  # a copy with the real id
         tasks.append(stored)
         self._save(tasks)
         return stored
@@ -61,7 +64,7 @@ class JsonTaskRepository(TaskRepository):
     def get(self, task_id: int) -> Task:
         return self._find(self._load(), task_id)
 
-    def list(self) -> List[Task]:
+    def list(self) -> builtins.list[Task]:
         return self._load()
 
     def update(self, task: Task) -> None:
@@ -80,22 +83,24 @@ class JsonTaskRepository(TaskRepository):
     # ------------------------------------------------------ private helpers
 
     @staticmethod
-    def _find(tasks, task_id: int) -> Task:
+    def _find(tasks: builtins.list[Task], task_id: int) -> Task:
         for task in tasks:
             if task.id == task_id:
                 return task
         raise TaskNotFound(f"No task with id {task_id}.")
 
-    def _load(self):
+    def _load(self) -> builtins.list[Task]:
         try:
             with open(self.path, encoding="utf-8") as f:
                 data = json.load(f)
-        except FileNotFoundError:
-            raise TasksFileMissing("No tasks file yet. Add a task first.")
+        except FileNotFoundError as e:
+            raise TasksFileMissing("No tasks file yet. Add a task first.") from e
         except json.JSONDecodeError as e:
             raise TasksFileCorrupt(f"tasks.json is corrupted: {e}") from e
         except UnicodeDecodeError as e:
-            raise TasksFileCorrupt("tasks.json is corrupted: it is not a text file.") from e
+            raise TasksFileCorrupt(
+                "tasks.json is corrupted: it is not a text file."
+            ) from e
         except OSError as e:
             raise TodoError(f"Cannot read tasks.json: {e.strerror}.") from e
 
@@ -107,13 +112,17 @@ class JsonTaskRepository(TaskRepository):
             try:
                 tasks.append(Task.from_dict(entry))
             except ValueError as e:
-                raise TasksFileCorrupt(f"tasks.json is corrupted (entry {position}): {e}") from e
+                raise TasksFileCorrupt(
+                    f"tasks.json is corrupted (entry {position}): {e}"
+                ) from e
 
         if len({t.id for t in tasks}) != len(tasks):
-            raise TasksFileCorrupt("tasks.json is corrupted: two tasks share the same id.")
+            raise TasksFileCorrupt(
+                "tasks.json is corrupted: two tasks share the same id."
+            )
         return tasks
 
-    def _save(self, tasks) -> None:
+    def _save(self, tasks: builtins.list[Task]) -> None:
         try:
             with open(self.path, "w", encoding="utf-8") as f:
                 json.dump([t.to_dict() for t in tasks], f, indent=2, ensure_ascii=False)

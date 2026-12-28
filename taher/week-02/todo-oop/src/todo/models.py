@@ -1,8 +1,14 @@
 """models.py - what a task IS. No files, no JSON reading, no printing here."""
+
+from __future__ import annotations
+
 from dataclasses import dataclass
 from datetime import date, datetime
 from enum import Enum
-from typing import Optional
+from typing import Any, Literal, Optional
+
+PriorityName = Literal["low", "medium", "high"]
+StatusName = Literal["pending", "done"]
 
 
 class Priority(Enum):
@@ -22,7 +28,7 @@ class Status(Enum):
 
 
 def parse_date(text: str) -> date:
-    """Turn 'YYYY-MM-DD' into a date. Raises ValueError if it is not a real date."""
+    """Turn 'YYYY-MM-DD' into a date. Raises ValueError if it is not real."""
     return datetime.strptime(text, "%Y-%m-%d").date()
 
 
@@ -33,7 +39,7 @@ class Task:
     id: int
     title: str
     priority: Priority = Priority.MEDIUM
-    due: Optional[str] = None            # 'YYYY-MM-DD' or None
+    due: Optional[str] = None  # 'YYYY-MM-DD' or None
     status: Status = Status.PENDING
 
     def __str__(self) -> str:
@@ -44,8 +50,11 @@ class Task:
 
     def __repr__(self) -> str:
         """What the developer sees while debugging."""
-        return (f"Task(id={self.id!r}, title={self.title!r}, priority={self.priority.name}, "
-                f"due={self.due!r}, status={self.status.name})")
+        return (
+            f"Task(id={self.id!r}, title={self.title!r}, "
+            f"priority={self.priority.name}, due={self.due!r}, "
+            f"status={self.status.name})"
+        )
 
     @property
     def is_overdue(self) -> bool:
@@ -63,7 +72,8 @@ class Task:
         if not isinstance(data, dict):
             raise ValueError(f"expected an object, got {type(data).__name__}.")
 
-        missing = [key for key in ("id", "title", "priority", "due", "done") if key not in data]
+        keys = ("id", "title", "priority", "due", "done")
+        missing = [key for key in keys if key not in data]
         if missing:
             raise ValueError(f"missing {', '.join(missing)}.")
 
@@ -82,8 +92,8 @@ class Task:
                 raise ValueError("due must be a date written YYYY-MM-DD or null.")
             try:
                 parse_date(due)
-            except ValueError:
-                raise ValueError(f"due '{due}' is not a valid date.")
+            except ValueError as e:
+                raise ValueError(f"due '{due}' is not a valid date.") from e
 
         if not isinstance(data["done"], bool):
             raise ValueError("done must be true or false.")
@@ -96,7 +106,7 @@ class Task:
             status=Status.DONE if data["done"] else Status.PENDING,
         )
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         """The opposite of from_dict: the same shape tasks.json always had."""
         return {
             "id": self.id,
