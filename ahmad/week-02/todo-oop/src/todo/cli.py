@@ -3,12 +3,12 @@ import argparse
 import sys
 from pathlib import Path
 
-from errors import TodoError
-from json_repository import JsonTaskRepository
-from models import Priority, Status, to_date
-from service import TaskService, clean_title
+from .errors import TodoError
+from .json_repository import JsonTaskRepository
+from .models import Priority, Status, to_date
+from .service import TaskService, clean_title
 
-DATA_FILE = Path(__file__).with_name("tasks.json")
+DATA_FILE = Path.home() / ".todo_tasks.json"
 PRIORITIES = [p.value for p in Priority]
 STATUSES = [s.value for s in Status]
 
