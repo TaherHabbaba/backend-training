@@ -1,3 +1,4 @@
 # Conflict exercise 2
 
-Favourite editor: PyCharm
+
+Favourite editor: Neovim
