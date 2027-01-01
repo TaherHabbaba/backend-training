@@ -1,0 +1,19 @@
+name: lint
+on: pull_request
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ahmad/week-02/todo-oop
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: pip install -e .
+      - run: ruff check .
+      - run: black --check .
+      - run: mypy --strict src/
