@@ -1,30 +1,36 @@
 # Todo CLI
 
-برنامج سطر أوامر لإدارة المهام، يحفظها في `tasks.json` بجانب `cli.py`.
+## Requirements
+- Git
+- Python 3.9 or newer
+- Windows PowerShell
 
-## المتطلبات
-Python 3.8 أو أحدث، دون مكتبات خارجية.
-
-## التشغيل
-من داخل مجلد `todo-cli`:
-
-```bash
-python cli.py add "Write report" --priority high --due 2027-01-05
-python cli.py list
-python cli.py list --status pending --sort due
-python cli.py list --sort priority
-python cli.py done 1
-python cli.py edit 1 --title "New title" --priority low --due 2027-02-01
-python cli.py delete 1
-python cli.py --help
+## Setup from scratch
+```powershell
+git clone https://github.com/TaherHabbaba/backend-training.git
+cd backend-training
+git switch ahmad/week-02-packaging
+cd ahmad/week-02/todo-oop
+py -m venv .venv
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+pip install -e .
 ```
 
-الأولويات: `low` و `medium` (الافتراضية) و `high`.
+## Usage
+```powershell
+todo add "Buy milk" --priority high --due 2027-01-15
+todo list
+todo done 1
+todo edit 1 --title "Buy bread"
+todo delete 1
+```
+`python -m todo list` works too.
 
-## معالجة الأخطاء
-| الحالة | السلوك | كود الخروج |
-|---|---|---|
-| `tasks.json` غير موجود | تبدأ بقائمة فارغة، ويُنشأ عند أول إضافة | 0 |
-| ملف JSON تالف | رسالة خطأ دون تعديل الملف | 1 |
-| معرّف غير موجود | رسالة خطأ | 1 |
-| تاريخ أو مُدخل خاطئ | رسالة من `argparse` | 2 |
+Tasks are saved in `.todo_tasks.json` in your home folder.
+
+## Development tools
+```powershell
+pip install -r requirements-dev.txt
+```

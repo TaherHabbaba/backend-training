@@ -5,9 +5,9 @@ from dataclasses import replace
 from pathlib import Path
 from typing import List
 
-from errors import TodoError
-from models import Task
-from repository import TaskRepository
+from .errors import TodoError
+from .models import Task
+from .repository import TaskRepository
 
 
 class JsonTaskRepository(TaskRepository):
