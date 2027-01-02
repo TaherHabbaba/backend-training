@@ -15,3 +15,10 @@ Open a shell: `docker exec -it library-db psql -U library_app -d library_db`
 Useful `psql` commands: `\l` databases, `\c` connect, `\dt` tables,
 `\d table` one table, `\du` users, `\x` wide output, `\i file.sql` run a file,
 `\q` quit.
+
+## Schema and test data
+
+```bash
+docker cp sql/. library-db:/sql
+docker exec -e PGPASSWORD="$OWNER_PASSWORD" library-db psql -h localhost -U library_owner -d library_db -f /sql/01_schema.sql -f /sql/02_seed.sql
+```
