@@ -1,6 +1,9 @@
 """Command line interface: input and output only."""
+
 import argparse
+import io
 import sys
+from datetime import date
 from pathlib import Path
 
 from .errors import TodoError
@@ -13,26 +16,26 @@ PRIORITIES = [p.value for p in Priority]
 STATUSES = [s.value for s in Status]
 
 
-def parse_date(text):
+def parse_date(text: str) -> date:
     try:
         return to_date(text)
     except ValueError as error:
-        raise argparse.ArgumentTypeError(str(error))
+        raise argparse.ArgumentTypeError(str(error)) from error
 
 
-def parse_title(text):
+def parse_title(text: str) -> str:
     try:
         return clean_title(text)
     except ValueError as error:
-        raise argparse.ArgumentTypeError(str(error))
+        raise argparse.ArgumentTypeError(str(error)) from error
 
 
-def cmd_add(service, args):
+def cmd_add(service: TaskService, args: argparse.Namespace) -> None:
     task = service.add(args.title, Priority(args.priority), args.due)
     print(f"Added task {task.id}")
 
 
-def cmd_list(service, args):
+def cmd_list(service: TaskService, args: argparse.Namespace) -> None:
     status = Status(args.status) if args.status else None
     tasks = service.list(status, args.sort)
     if not tasks:
@@ -42,23 +45,23 @@ def cmd_list(service, args):
         print(task)
 
 
-def cmd_done(service, args):
+def cmd_done(service: TaskService, args: argparse.Namespace) -> None:
     service.done(args.id)
     print(f"Task {args.id} marked as done")
 
 
-def cmd_delete(service, args):
+def cmd_delete(service: TaskService, args: argparse.Namespace) -> None:
     service.delete(args.id)
     print(f"Deleted task {args.id}")
 
 
-def cmd_edit(service, args):
+def cmd_edit(service: TaskService, args: argparse.Namespace) -> None:
     priority = Priority(args.priority) if args.priority else None
     service.edit(args.id, args.title, priority, args.due)
     print(f"Updated task {args.id}")
 
 
-def build_parser():
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Manage your tasks.")
     commands = parser.add_subparsers(dest="command", required=True)
 
@@ -85,10 +88,11 @@ def build_parser():
     return parser
 
 
-def main():
+def main() -> None:
     # avoid crashes when the terminal cannot display some characters
-    sys.stdout.reconfigure(errors="replace")
-    sys.stderr.reconfigure(errors="replace")
+    for stream in (sys.stdout, sys.stderr):
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(errors="replace")
     args = build_parser().parse_args()
     service = TaskService(JsonTaskRepository(DATA_FILE))
     try:

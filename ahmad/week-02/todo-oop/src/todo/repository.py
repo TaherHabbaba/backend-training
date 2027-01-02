@@ -1,11 +1,12 @@
 """Storage interface: what a repository can do, not how it does it."""
-from abc import ABC, abstractmethod
-from typing import List
+
+from abc import abstractmethod
+from typing import List, Protocol
 
 from .models import Task
 
 
-class TaskRepository(ABC):
+class TaskRepository(Protocol):
     @abstractmethod
     def add(self, task: Task) -> Task:
         """Store a new task, assign it an id and return it."""

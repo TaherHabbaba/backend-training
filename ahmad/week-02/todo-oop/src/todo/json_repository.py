@@ -1,4 +1,5 @@
 """TaskRepository implementation that uses a JSON file."""
+
 import json
 import os
 from dataclasses import replace
@@ -53,18 +54,20 @@ class JsonTaskRepository(TaskRepository):
                 data = json.load(file)
         except FileNotFoundError:
             return []  # first run: no tasks yet
-        except (ValueError, RecursionError):
-            raise TodoError(f"{name} is corrupted (invalid JSON). Fix or delete it.")
+        except (ValueError, RecursionError) as error:
+            raise TodoError(
+                f"{name} is corrupted (invalid JSON). Fix or delete it."
+            ) from error
         except OSError as error:
-            raise TodoError(f"cannot read {name}: {error}")
+            raise TodoError(f"cannot read {name}: {error}") from error
 
         corrupted = f"{name} is corrupted (unexpected data). Fix or delete it."
         if not isinstance(data, list):
             raise TodoError(corrupted)
         try:
             tasks = [Task.from_dict(item) for item in data]
-        except ValueError:
-            raise TodoError(corrupted)
+        except ValueError as error:
+            raise TodoError(corrupted) from error
         if len({t.id for t in tasks}) != len(tasks):
             raise TodoError(f"{name} is corrupted (duplicate ids).")
         return tasks
@@ -73,8 +76,9 @@ class JsonTaskRepository(TaskRepository):
         temp_file = self.path.with_suffix(".tmp")
         try:
             with open(temp_file, "w", encoding="utf-8") as file:
-                json.dump([t.to_dict() for t in tasks], file,
-                          ensure_ascii=False, indent=2)
+                json.dump(
+                    [t.to_dict() for t in tasks], file, ensure_ascii=False, indent=2
+                )
             os.replace(temp_file, self.path)  # never leaves a half written file
         except (OSError, ValueError) as error:
-            raise TodoError(f"cannot save {self.path.name}: {error}")
+            raise TodoError(f"cannot save {self.path.name}: {error}") from error
