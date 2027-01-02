@@ -20,3 +20,7 @@ from django.urls import path
 urlpatterns = [
     path('admin/', admin.site.urls),
 ]
+
+admin.site.site_header = "إدارة المكتبة"
+admin.site.site_title = "المكتبة"
+admin.site.index_title = "لوحة التحكم"

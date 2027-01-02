@@ -39,3 +39,14 @@ On an empty database:
 ```bash
 DB_ROLE=owner python manage.py seed_library
 ```
+
+## Admin
+
+```bash
+DB_ROLE=owner python manage.py createsuperuser
+DB_ROLE=owner python manage.py setup_librarian   # needs LIBRARIAN_PASSWORD in .env
+python manage.py runserver
+```
+
+Open http://127.0.0.1:8000/admin/. The user `librarian` can add and change
+loans (and search copies and members), and cannot delete anything or edit books.
