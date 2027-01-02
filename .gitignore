@@ -9,6 +9,7 @@ __pycache__/
 # Secrets
 .env
 .env.*
+!.env.example
 
 # Editors / OS
 .vscode/
@@ -23,3 +24,4 @@ tasks.json
 
 # coverage data
 .coverage
+staticfiles/
