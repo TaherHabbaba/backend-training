@@ -37,3 +37,16 @@ Output of `python manage.py sqlmigrate circulation 0001`, compared with week 3:
 
 The important difference: someone using `psql` directly is not stopped by
 `PROTECT`, only by the foreign key itself.
+
+## ج4-3: what the librarian sees
+
+Logged in as `librarian` (group `Librarian`):
+
+- Loans: can list, add, change and use the action "تسجيل إرجاع".
+- Copies and members: can only view (needed to search them in the loan form).
+- Books, authors, categories, fines: not in the menu; the address gives 403.
+- Nothing can be deleted.
+
+![Loans with the overdue column](screenshots/librarian-loans.jpg)
+![After the return action](screenshots/return-action.jpg)
+![Books are forbidden](screenshots/books-forbidden.jpg)
