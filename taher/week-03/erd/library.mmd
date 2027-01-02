@@ -1,0 +1,53 @@
+erDiagram
+    categories ||--o{ books : groups
+    books ||--o{ book_authors : has
+    authors ||--o{ book_authors : writes
+    books ||--o{ copies : has
+    copies ||--o{ loans : "is lent in"
+    members ||--o{ loans : borrows
+    loans ||--o| fines : "may cause"
+
+    authors {
+        bigint id PK
+        text full_name
+    }
+    categories {
+        bigint id PK
+        text name UK
+    }
+    books {
+        bigint id PK
+        text title
+        varchar isbn UK
+        bigint category_id FK
+        int published_year
+    }
+    book_authors {
+        bigint book_id PK, FK
+        bigint author_id PK, FK
+    }
+    copies {
+        bigint id PK
+        bigint book_id FK
+        text barcode UK
+    }
+    members {
+        bigint id PK
+        text full_name
+        text email UK
+        date joined_on
+    }
+    loans {
+        bigint id PK
+        bigint copy_id FK
+        bigint member_id FK
+        date start_date
+        date due_date
+        date returned_at
+    }
+    fines {
+        bigint id PK
+        bigint loan_id FK, UK
+        numeric amount
+        boolean is_paid
+    }
