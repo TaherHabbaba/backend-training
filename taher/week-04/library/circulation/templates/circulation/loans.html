@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ title }}</title>
+</head>
+<body>
+  <h1>{{ title }}</h1>
+  <table border="1" cellpadding="4">
+    <tr><th>Member</th><th>Book</th><th>Authors</th><th>Start</th><th>Returned</th></tr>
+    {% for loan in loans %}
+      <tr>
+        <td>{{ loan.member.full_name }}</td>
+        <td>{{ loan.copy.book.title }}</td>
+        <td>{% for a in loan.copy.book.authors.all %}{{ a.full_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+        <td>{{ loan.start_date }}</td>
+        <td>{{ loan.returned_at|default:"-" }}</td>
+      </tr>
+    {% endfor %}
+  </table>
+</body>
+</html>

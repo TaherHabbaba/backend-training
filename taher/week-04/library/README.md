@@ -50,3 +50,10 @@ python manage.py runserver
 
 Open http://127.0.0.1:8000/admin/. The user `librarian` can add and change
 loans (and search copies and members), and cannot delete anything or edit books.
+
+## ORM queries and loan pages
+
+- `circulation/queries.py`: the week 3 reports written with the ORM.
+- `/loans/naive/` and `/loans/`: the same page without and with
+  `select_related` / `prefetch_related` (log in as staff first).
+- The debug toolbar appears only when `DEBUG=True`.

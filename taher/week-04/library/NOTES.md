@@ -50,3 +50,38 @@ Logged in as `librarian` (group `Librarian`):
 ![Loans with the overdue column](screenshots/librarian-loans.jpg)
 ![After the return action](screenshots/return-action.jpg)
 ![Books are forbidden](screenshots/books-forbidden.jpg)
+
+## ج4-4: the N+1 problem
+
+Measured with `CaptureQueriesContext`, logged in as the librarian. Times are
+from one run on this laptop and vary.
+
+| Loans | `/loans/naive/` | `/loans/` |
+|---|---|---|
+| 30 | 123 queries, 109 ms | 4 queries, 12 ms |
+| 300 (added, then rolled back) | 1203 queries, 1076 ms | 4 queries, 64 ms |
+
+Why 123: 2 queries for the session and user, 1 for the loans, then for **each**
+loan 4 more (member, copy, book, authors): 3 + 30 × 4 = 123.
+
+Why 4: session, user, one query joining loans, members, copies and books
+(`select_related`), and one for all the authors (`prefetch_related`). The number
+does not grow with the number of loans.
+
+![Before](screenshots/toolbar-before.jpg)
+![After](screenshots/toolbar-after.jpg)
+
+### SQL to explain: members who never borrowed
+
+`members_who_never_borrowed()` uses `~Exists(...)`, and the ORM writes:
+
+```sql
+SELECT member.* FROM circulation_member member
+WHERE NOT EXISTS (
+    SELECT 1 FROM circulation_loan l WHERE l.member_id = member.id LIMIT 1
+)
+ORDER BY member.id ASC;
+```
+
+For each member the database looks for one loan and stops at the first; members
+with none are kept.
