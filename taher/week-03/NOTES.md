@@ -40,3 +40,130 @@ The index that mattered is the **partial** one: it holds only open loans (10
 rows here), so PostgreSQL does not read the 200,000 returned ones. Query 2
 still reads all books and copies, because its answer depends on every one of
 them, so it gains less than query 7.
+
+## ج3-4: concurrency and isolation experiments
+
+Two `psql` sessions (window A and window B) connected as `library_app`.
+B starts one second after A. The output below is copied from those sessions.
+
+### Both insert a loan for the same copy, without a lock
+
+```
+--- window A
+BEGIN;
+INSERT INTO loans (copy_id, member_id, due_date) VALUES (7, 10, CURRENT_DATE + 14);
+SELECT pg_sleep(4);
+
+COMMIT;
+--- window B
+BEGIN;
+\timing on
+INSERT INTO loans (copy_id, member_id, due_date) VALUES (7, 10, CURRENT_DATE + 14);
+ERROR:  duplicate key value violates unique constraint "loans_one_open_per_copy"
+DETAIL:  Key (copy_id)=(7) already exists.
+Time: 3021.373 ms (00:03.021)
+COMMIT;
+Time: 0.127 ms
+```
+
+B waited about 3 seconds and then failed. What prevented the double loan is the
+partial unique index `loans_one_open_per_copy`: B had to wait to see whether A
+would commit, and when A did, B got a duplicate key error.
+
+### The same with `SELECT ... FOR UPDATE`
+
+```
+--- window A
+BEGIN;
+SELECT id FROM copies WHERE id = 7 FOR UPDATE;
+ id 
+----
+  7
+(1 row)
+
+SELECT pg_sleep(4);
+
+INSERT INTO loans (copy_id, member_id, due_date) VALUES (7, 10, CURRENT_DATE + 14);
+COMMIT;
+--- window B
+BEGIN;
+\timing on
+SELECT id FROM copies WHERE id = 7 FOR UPDATE;
+ id 
+----
+  7
+(1 row)
+
+Time: 3020.214 ms (00:03.020)
+SELECT count(*) AS open_loans FROM loans WHERE copy_id = 7 AND returned_at IS NULL;
+ open_loans 
+------------
+          1
+(1 row)
+
+Time: 2.100 ms
+COMMIT;
+Time: 0.580 ms
+```
+
+B stopped at the `SELECT ... FOR UPDATE` (about 3 seconds) until A committed.
+It then saw 1 open loan, so the program can say "already borrowed" politely
+instead of getting an error.
+
+### READ COMMITTED: a non-repeatable read
+
+```
+--- window A
+BEGIN ISOLATION LEVEL READ COMMITTED;
+SELECT count(*) AS first_read FROM loans WHERE member_id = 10;
+ first_read 
+------------
+          0
+(1 row)
+
+SELECT pg_sleep(4);
+
+SELECT count(*) AS second_read FROM loans WHERE member_id = 10;
+ second_read 
+-------------
+           1
+(1 row)
+
+COMMIT;
+--- window B
+INSERT INTO loans (copy_id, member_id, due_date) VALUES (7, 10, CURRENT_DATE + 14);
+```
+
+The same query in the same transaction gave 0 and then 1.
+
+### REPEATABLE READ: it disappears
+
+```
+--- window A
+BEGIN ISOLATION LEVEL REPEATABLE READ;
+SELECT count(*) AS first_read FROM loans WHERE member_id = 10;
+ first_read 
+------------
+          0
+(1 row)
+
+SELECT pg_sleep(4);
+
+SELECT count(*) AS second_read FROM loans WHERE member_id = 10;
+ second_read 
+-------------
+           0
+(1 row)
+
+COMMIT;
+--- window B
+INSERT INTO loans (copy_id, member_id, due_date) VALUES (7, 10, CURRENT_DATE + 14);
+```
+
+Both reads gave 0: the transaction keeps the snapshot it took at its first query.
+
+## Diagram
+
+![Library ERD](erd/library.jpg)
+
+Source: `erd/library.mmd` (Mermaid). It matches `sql/01_schema.sql`.

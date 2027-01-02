@@ -28,3 +28,12 @@ docker exec -e PGPASSWORD="$OWNER_PASSWORD" library-db psql -h localhost -U libr
 ```bash
 docker exec -i library-db psql -U library_app -d library_db < sql/03_queries.sql
 ```
+
+## Transactions and diagram
+
+```bash
+docker exec -i library-db psql -U library_app -d library_db < sql/04_transactions.sql
+```
+
+The two error messages in the output are expected. Experiment results are in
+`NOTES.md`; the diagram is in `erd/`.
