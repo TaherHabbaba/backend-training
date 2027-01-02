@@ -31,3 +31,11 @@ python -c "import secrets; print(secrets.token_urlsafe(50))"
 DB_ROLE=owner python manage.py migrate
 python manage.py runserver
 ```
+
+## Test data
+
+On an empty database:
+
+```bash
+DB_ROLE=owner python manage.py seed_library
+```
