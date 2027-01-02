@@ -22,3 +22,9 @@ Useful `psql` commands: `\l` databases, `\c` connect, `\dt` tables,
 docker cp sql/. library-db:/sql
 docker exec -e PGPASSWORD="$OWNER_PASSWORD" library-db psql -h localhost -U library_owner -d library_db -f /sql/01_schema.sql -f /sql/02_seed.sql
 ```
+
+## Queries
+
+```bash
+docker exec -i library-db psql -U library_app -d library_db < sql/03_queries.sql
+```

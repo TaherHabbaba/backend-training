@@ -24,3 +24,19 @@ Answer from PostgreSQL:
 ```
 ERROR:  must be owner of table books
 ```
+
+## ج3-3: EXPLAIN ANALYZE before and after indexes
+
+With only 30 loans PostgreSQL reads the whole table whatever indexes exist, so
+the difference was measured on a temporary copy of the database with about
+20,000 books and 200,000 loans.
+
+| Query | Without the indexes | With the indexes |
+|---|---|---|
+| 2 (no available copy) | 29.8 ms, `Seq Scan on loans`, 200,020 rows thrown away | 12.4 ms, `Index Scan using loans_open_due_idx` |
+| 7 (overdue loans) | 14.0 ms, `Parallel Seq Scan on loans` | 0.15 ms, `Index Scan using loans_open_due_idx` |
+
+The index that mattered is the **partial** one: it holds only open loans (10
+rows here), so PostgreSQL does not read the 200,000 returned ones. Query 2
+still reads all books and copies, because its answer depends on every one of
+them, so it gains less than query 7.
